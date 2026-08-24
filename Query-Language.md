@@ -184,8 +184,8 @@ changes what a query means.
 | Form | Matches | Order | Needs |
 | --- | --- | --- | --- |
 | `"term"` `'term'` | folded substring | positional | nothing |
-| `?"term"` | words, stemmed, BM25 | ranked | `fulltext` feature |
-| `` `term` `` | vector similarity | ranked | `vector` feature |
+| `?"term"` `?'term'` | words, stemmed, BM25 | ranked | `fulltext` feature |
+| `*"term"` `*'term'` | vector similarity | ranked | `vector` feature |
 
 ### Scoping a search
 
@@ -202,6 +202,14 @@ b:"text"          all of Bukhari
 
 Note `~` here, not `-`. A search scope is written `3~5` so it cannot be
 confused with the `3-5` of an ordinary selector.
+
+A marker takes either quote, exactly as a bare term does — so `*'mercy'` and
+`*"mercy"` are the same query, and each quote can carry the other verbatim:
+
+```text
+?'"straight path"'    a phrase: inner quotes need the outer ones to differ
+*"Allah's"            an apostrophe needs the double quotes
+```
 
 ### Exact search — always available
 
@@ -245,14 +253,14 @@ q:?"prayer -charity"~3         exclusion
 q:?'"straight path"'~3         3 hits — a phrase, so the term takes '
 ```
 
-### Similarity search — `` `term` ``
+### Similarity search — `*"term"`
 
 Ranked by vector similarity rather than by words:
 
 ```text
-q:`worship`~3        109:2, 109:3, 109:4     Surah al-Kafirun
-q:1:`الحمد`          1:2
-b:`intentions`~3     9:29, 81:88, 90:3
+q:*"worship"~3        109:2, 109:3, 109:4     Surah al-Kafirun
+q:1:*"الحمد"          1:2
+b:*"intentions"~3     9:29, 81:88, 90:3
 ```
 
 ### Capping and scoring
@@ -261,7 +269,7 @@ b:`intentions`~3     9:29, 81:88, 90:3
 
 ```text
 q:?"mercy"~5         at most 5, best first
-q:`worship`~3        at most 3
+q:*"worship"~3        at most 3
 ```
 
 Ranked hits carry two extra fields:
@@ -304,8 +312,8 @@ scope      := integer '~' integer
 selector   := item (',' item)*
 item       := integer | integer '-' integer
 text       := quoted                        exact substring
-            | '`' ... '`' ('~' integer)?    similarity, optionally capped
-            | '?' quoted ('~' integer)?     full text, optionally capped
+            | '*' quoted ('~' integer)?    similarity, optionally capped
+            | '?' quoted ('~' integer)?    full text, optionally capped
 quoted     := '"' ... '"' | "'" ... "'"
 source     := [A-Za-z][A-Za-z0-9_]*
 integer    := [0-9]+
@@ -324,8 +332,8 @@ qql 'q:2:"book"'    # correct
 qql "q:2:'book'"    # also correct
 ```
 
-Backticks are worse — in bash `` `book` `` runs `book` as a command. Always
-wrap the whole query in single quotes.
+The markers `*` and `?` are glob characters too, so `*"book"` unquoted can be
+rewritten by the shell. Always wrap the whole query in single quotes.
 
 **`Q:1:1-5:3` is an error.** A range cannot be followed by a group colon; see
 [Groups](#groups-several-chapters-at-once) for the two things you might mean.

@@ -48,7 +48,7 @@ qql.execute('q:1:"الحمد"');    // Arabic, exact
 qql.execute('q:2:"prayer"');   // English, exact
 qql.execute("q:1:'الحمد'");    // either quote delimits a term
 qql.execute('q:1:?"mercy"');   // ranked full text  (fulltext feature)
-qql.execute('q:1:`worship`');  // ranked similarity (vector feature)
+qql.execute('q:1:*"worship"');  // ranked similarity (vector feature)
 ```
 
 Ranked hits carry `score` and `ranked: true`, ordered by score.
@@ -57,7 +57,7 @@ Ranked hits carry `score` and `ranked: true`, ordered by score.
 
 **This is the one thing that catches people.** The feature set lives in
 `libqql.so`, not in Dart. A library built without them answers `?"…"` and
-`` `…` `` with `QqlException('QQL_UNSUPPORTED')`.
+`*"…"` with `QqlException('QQL_UNSUPPORTED')`.
 
 ```bash
 cargo build --release --features vector,fulltext

@@ -31,8 +31,8 @@ qql 'q:2:"book"'    # right
 qql "q:2:'book'"    # also right
 ```
 
-Backticks are worse: in bash `` `book` `` executes `book` as a command. Always
-quote.
+The search markers `*` and `?` are glob characters, so an unquoted
+`*"book"` can be rewritten by the shell. Always quote.
 
 With `cargo run`, put `--` before the query:
 
@@ -74,7 +74,7 @@ cargo run --features fulltext --bin qql-index
 cargo run --features fulltext -- 'q:?"mercy"~5'
 
 # vector similarity — indexes are committed, no build step
-cargo run --features vector -- 'q:`worship`~3'
+cargo run --features vector -- 'q:*"worship"~3'
 ```
 
 For repeated use, build once and call the binary directly:

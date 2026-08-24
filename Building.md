@@ -30,7 +30,7 @@ git submodule update --init
 | Feature | Adds | Cost |
 | --- | --- | --- |
 | *(none)* | everything except ranked search | `serde` + `serde_json` |
-| `vector` | `` `term` `` similarity | no new dependency; 21 MB of committed indexes |
+| `vector` | `*"term"` similarity | no new dependency; 21 MB of committed indexes |
 | `fulltext` | `?"term"` ranked search | tantivy, a large dependency tree |
 
 ```bash

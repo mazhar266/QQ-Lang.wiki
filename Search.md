@@ -6,8 +6,8 @@ changes what a query means.
 | Form | Matches | Order | Needs | Index |
 | --- | --- | --- | --- | --- |
 | `"term"` `'term'` | folded substring | positional | nothing | none |
-| `?"term"` | words, stemmed, BM25 | ranked | `fulltext` feature | 16 MB |
-| `` `term` `` | vector similarity | ranked | `vector` feature | 21 MB |
+| `?"term"` `?'term'` | words, stemmed, BM25 | ranked | `fulltext` feature | 16 MB |
+| `*"term"` `*'term'` | vector similarity | ranked | `vector` feature | 21 MB |
 
 If a feature or its index is missing, the query is **refused** with
 `QQL_UNSUPPORTED` naming the fix. It never falls back to a different engine —
@@ -94,18 +94,18 @@ Arabic is indexed folded; English under the `en_stem` tokenizer. Indexing all
 eight sources takes about three seconds. The indexes are **not committed** — a
 tantivy index is a directory of binary segments that churn on rebuild.
 
-## Similarity — `` `term` ``
+## Similarity — `*"term"`
 
 Ranked by vector similarity rather than by words.
 
 ```bash
-cargo run --features vector -- 'q:`worship`~3'
+cargo run --features vector -- 'q:*"worship"~3'
 ```
 
 ```text
-q:`worship`~3        109:2, 109:3, 109:4    Surah al-Kafirun
-q:1:`الحمد`          1:2
-b:`intentions`~3     9:29, 81:88, 90:3
+q:*"worship"~3        109:2, 109:3, 109:4    Surah al-Kafirun
+q:1:*"الحمد"          1:2
+b:*"intentions"~3     9:29, 81:88, 90:3
 ```
 
 The indexes **are** committed (`sources/vectors/*.qv`, one file per source),
@@ -151,7 +151,7 @@ relevance rather than position. Their hits carry two extra fields:
 
 ```text
 q:?"mercy"~5
-q:`worship`~3
+q:*"worship"~3
 ```
 
 Weak matches are dropped, so a ranked search can return fewer than the cap, or
@@ -164,5 +164,5 @@ different scales.
   want them in order. Always works.
 - **`?"term"`** for ordinary keyword search: word forms, boolean and phrase
   queries, best-first. The one most users want.
-- **`` `term` ``** when the wording is uncertain and you want approximate
+- **`*"term"`** when the wording is uncertain and you want approximate
   matches — currently fuzzy-lexical, upgradeable to semantic.

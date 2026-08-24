@@ -69,7 +69,7 @@ q:1:2,3,2:3,4-6        two chapters in one reference
 B::100                 book-wide hadith numbering
 q:2:"prayer"           exact search
 q:1:?"mercy"           ranked full text  (optional feature)
-q:`worship`~3          vector similarity (optional feature)
+q:*"worship"~3          vector similarity (optional feature)
 ```
 
 Every result is JSON, including errors — the library never returns a malformed
