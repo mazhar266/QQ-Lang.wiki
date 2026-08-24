@@ -31,7 +31,7 @@ git submodule update --init
 | --- | --- | --- |
 | *(none)* | everything except ranked search | `serde` + `serde_json` |
 | `vector` | `*"term"` similarity | no new dependency; 21 MB of committed indexes |
-| `fulltext` | `?"term"` ranked search | tantivy, a large dependency tree |
+| `fulltext` | `?"term"` ranked search | tantivy, a large dependency tree; 16 MB of committed indexes |
 
 ```bash
 cargo build --release --features vector
@@ -51,14 +51,17 @@ silently downgraded.
 
 | Index | Built by | Committed? | Time / size |
 | --- | --- | --- | --- |
-| `sources/vectors/*.qv` | `python3 scripts/build-vectors.py` | **yes** | ~90 s, 21 MB |
-| `sources/fulltext/<CODE>/` | `cargo run --features fulltext --bin qql-index` | no | ~3 s, 16 MB |
+| `sources/vectors/*.qv` | `python3 scripts/build-vectors.py` | yes | ~90 s, 21 MB |
+| `sources/fulltext/<CODE>/` | `cargo run --features fulltext --bin qql-index` | yes | ~3 s, 16 MB |
 
-Vector indexes are one deterministic file per source, so they are carried and
-the feature needs no build step. Tantivy indexes are directories of binary
-segments that churn on every rebuild, so they are generated locally.
+Both are committed, so a checkout — and anything built from one — can search
+without a build step. Rebuild both after changing any text.
 
-Rebuild both after changing any text.
+Two things to know before rebuilding the tantivy indexes casually. Tantivy
+names its segment files by UUID, so a rebuild replaces all of them: a large
+diff every time, and every rebuild leaves its own copy in git history. And a
+tantivy index is tied to the library version that wrote it, so upgrading the
+`tantivy` dependency means regenerating and committing.
 
 ## Data
 

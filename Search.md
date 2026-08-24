@@ -90,9 +90,9 @@ q:?"prayer -charity"~3
 q:?'"straight path"'~3         a phrase — note the outer single quotes
 ```
 
-Arabic is indexed folded; English under the `en_stem` tokenizer. Indexing all
-eight sources takes about three seconds. The indexes are **not committed** — a
-tantivy index is a directory of binary segments that churn on rebuild.
+Arabic is indexed folded; English under the `en_stem` tokenizer. The indexes
+are committed, so a checkout searches without a build step. Rebuilding all
+eight sources takes about three seconds.
 
 ## Similarity — `*"term"`
 
@@ -108,8 +108,8 @@ q:1:*"الحمد"          1:2
 b:*"intentions"~3     9:29, 81:88, 90:3
 ```
 
-The indexes **are** committed (`sources/vectors/*.qv`, one file per source),
-so this needs no build step. Rebuild after changing text:
+The indexes are committed (`sources/vectors/*.qv`, one file per source), so
+this needs no build step either. Rebuild after changing text:
 
 ```bash
 python3 scripts/build-vectors.py            # all sources, ~90 s
