@@ -150,15 +150,26 @@ the same query.
 
 ## Book-wide numbering
 
-`SOURCE::N` skips the chapter and counts straight through the collection —
-the numbering citations normally use.
+`SOURCE::N` skips the chapter and uses the **canonical citation numbers** —
+'Abd al-Baqi's numbering for Bukhari (1–7563), Dar-us-Salam's for Muslim, the
+sunnah.com reference numbers for the rest. `B::6403` returns what the world
+cites as Bukhari 6403.
 
 ```text
-B::100        Bukhari hadith 100        →  sits in chapter 3
+B::6403       the "la ilaha illallah a hundred times" hadith
+B::7563       the famous closing hadith of Sahih al-Bukhari
 Q::100        the 100th ayah of the mushaf  →  Surah 2, ayah 93
 HM::75        the 75th supplication      →  chapter 27
 B::1-10,255   ranges and lists work here too
 ```
+
+For hadith this resolves through small committed maps
+(`sources/canonical/*.json`), built from the public-domain
+fawazahmed0/hadith-api dataset and validated against the local text. The
+canonical space has **holes**: front matter owns some numbers (Muslim's
+Muqaddima is canonical 1–92, Ibn Majah's introduction 1–266), and lettered
+variants like 1771.5 are not integers. A hole asked for alone is an error; a
+range simply skips it, so `B::1-7563` walks the whole book cleanly.
 
 Records from this form carry `"numbering": "book"`, so a query mixing both
 forms stays unambiguous:
@@ -169,12 +180,13 @@ b::100;3      hadith 100 book-wide, then all of chapter 3
 
 Inheriting a source never carries the `::` along: the `3` above is a chapter.
 
-Bounds are the whole collection — 1–6236 for the Quran, 1–7277 for Bukhari,
+Bounds are the whole collection — 1–6236 for the Quran, 1–7563 for Bukhari,
 1–267 for Hisnul Muslim.
 
-> **Note.** For hadith, `B:1:1` and `B::1` are different addressing schemes
-> that happen to agree at the start of every collection. `B:3:100` is the
-> 100th hadith *of chapter 3*; `B::100` is the 100th of the *book*.
+> **Note.** `B:3:100` is the 100th hadith *of chapter 3*; `B::100` is
+> canonical number 100 of the *book*. Where the numbered body of a collection
+> starts, the two agree — Bukhari's canonical 1 is `B:1:1` — but for Muslim
+> the first canonical number after the Muqaddima is 93, so `M::93 == M:1:1`.
 
 ## Searching
 

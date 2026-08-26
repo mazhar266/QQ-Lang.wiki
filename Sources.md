@@ -29,15 +29,20 @@ B:1:1        the first hadith of chapter 1
 HM:27:1      the first supplication of chapter 27
 ```
 
-**Across the whole book** — `SOURCE::n`, the numbering citations use:
+**Across the whole book** — `SOURCE::n`, the canonical citation numbers
+('Abd al-Baqi for Bukhari, Dar-us-Salam for Muslim, sunnah.com reference
+numbers for the rest):
 
 ```text
 Q::100       the 100th ayah of the mushaf   (= 2:93)
-B::100       Bukhari hadith 100             (sits in chapter 3)
+B::6403      what every hadith site cites as Bukhari 6403
 HM::75       the 75th supplication          (in chapter 27)
 ```
 
-Bounds: 6236 ayat, 7277 hadith in Bukhari, 267 supplications in Hisnul Muslim.
+Bounds: 6236 ayat, canonical 1–7563 for Bukhari, 267 supplications in Hisnul
+Muslim. The hadith numbers resolve through committed maps
+(`sources/canonical/*.json`) validated against the text; front matter and
+lettered variants are holes — an error alone, skipped inside a range.
 
 Records from the flat form carry `"numbering": "book"` so the two schemes can
 never be confused in a mixed response.
