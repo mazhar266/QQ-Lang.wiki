@@ -16,7 +16,7 @@ Not coupled to Flutter.
 ## Start here
 
 ```bash
-git clone --recurse-submodules https://github.com/mazhar266/QQ-Lang
+git clone https://github.com/mazhar266/QQ-Lang
 cd QQ-Lang
 cargo build --release
 ./target/release/qql 'Q:2:255'

@@ -1,7 +1,7 @@
 # Building
 
 ```bash
-git clone --recurse-submodules https://github.com/mazhar266/QQ-Lang
+git clone https://github.com/mazhar266/QQ-Lang
 cd QQ-Lang
 cargo build --release
 cargo test
@@ -9,11 +9,9 @@ cargo test
 
 Rust 2021 on a stable toolchain. Nightly is only for Miri and `cargo-fuzz`.
 
-If you cloned without `--recurse-submodules`:
-
-```bash
-git submodule update --init
-```
+There are no git submodules: all data — text, canonical citation maps, and
+both search index sets — is committed, so a plain clone is a complete working
+installation.
 
 ## What gets built
 

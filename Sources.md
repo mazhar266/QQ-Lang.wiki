@@ -87,8 +87,8 @@ build-time transform and no second copy.
 | Source | Path | Notes |
 | --- | --- | --- |
 | Quran | `sources/quran/chapters/{1..114}.json` | generated, committed — see below |
-| Hadith | `sources/hadith-json/db/by_chapter/the_9_books/{book}/{chapter}.json` | submodule |
-| Hisnul Muslim | `sources/Hisn-Muslim-Json/husn_en.json` | submodule, one file |
+| Hadith | `sources/hadith/{book}/{chapter}.json` | committed, from hadith-json (ISC) |
+| Hisnul Muslim | `sources/hisnul-muslim/husn_en.json` | committed, one file |
 
 Files load on first use and stay cached for the life of the context, so
 `Q:2:255` reads about 50 KB rather than the whole mushaf.
