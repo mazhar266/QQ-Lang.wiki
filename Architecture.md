@@ -82,7 +82,13 @@ than failing:
 - **`by_book/` hadith files number `id` across all nine books at once**
   (Bukhari 1–7277, Muslim 7278–14736, …). The per-book citation number is
   `idInBook`. Using `id` works for Bukhari and is wrong everywhere else. A
-  test asserts `X::1 == X:1:1` for all six collections.
+  test asserts the first canonical number opens chapter 1 for every collection
+  that has a canonical map.
+- **The sequential position within a book is not a citation number.** The same
+  trap, one level out: six collections (`DA RS BM AM MK SM`) publish no number
+  QQL can source, so `HadithCollection::chaptered` declares the axis absent and
+  `CODE::N` is refused. Exposing the position would answer real citations with
+  the wrong hadith.
 - **Hisnul Muslim chapters are stored out of order** — array position 0 is
   chapter 27 — so they are found by id, never by position.
 - **Sunan an-Nasa'i has a chapter numbered `35.2`**, so chapter ids
@@ -91,9 +97,9 @@ than failing:
   and one misspelled field. The BOM is stripped in `repo.rs` (storage); the
   rest is absorbed by a `serde_json::Map` newtype with accessors — the one
   deliberate exception to "no `Value` in schemas", documented in place.
-- **Unnumbered chapters** (`introduction.json`, `35b.json`) are unreachable by
-  the grammar, so index builders skip them. Document counts below a
-  collection's total are correct, not truncation.
+- **Unnumbered chapters** (`introduction.json`, `35b.json`, `8b.json`) are
+  unreachable by the grammar, so index builders skip them. Document counts
+  below a collection's total are correct, not truncation.
 
 ## Safety
 

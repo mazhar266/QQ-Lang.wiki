@@ -79,6 +79,7 @@ response, and Arabic passes through byte-for-byte.
 
 Complete for v1: parser, source registry, Quran / hadith / Hisnul Muslim
 resolvers, user-defined sources, CLI, C ABI, Dart binding, and two optional
-search engines. 104 Rust tests, 128 with both features, plus 13 Dart tests.
+search engines. 18 built-in sources — the Quran, 16 hadith collections and
+Hisnul Muslim. 113 Rust tests, 137 with both features, plus 13 Dart tests.
 
 GPL-3.0-or-later. See [CONTRIBUTING](https://github.com/mazhar266/QQ-Lang/blob/main/CONTRIBUTING.md).

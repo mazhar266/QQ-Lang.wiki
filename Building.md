@@ -9,9 +9,11 @@ cargo test
 
 Rust 2021 on a stable toolchain. Nightly is only for Miri and `cargo-fuzz`.
 
-There are no git submodules: all data — text, canonical citation maps, and
-both search index sets — is committed, so a plain clone is a complete working
-installation.
+All data QQL reads — text, canonical citation maps, and both search index
+sets — is committed, so a plain clone is a complete working installation.
+Nothing at runtime reads a submodule. The two submodules that are checked in
+(`hadith-json`, `compressed_hadith_sqlite`) are raw upstream material for the
+build scripts, and a clone without them works exactly the same.
 
 ## What gets built
 
@@ -28,8 +30,8 @@ installation.
 | Feature | Adds | Cost |
 | --- | --- | --- |
 | *(none)* | everything except ranked search | `serde` + `serde_json` |
-| `vector` | `*"term"` similarity | no new dependency; 21 MB of committed indexes |
-| `fulltext` | `?"term"` ranked search | tantivy, a large dependency tree; 16 MB of committed indexes |
+| `vector` | `*"term"` similarity | no new dependency; 28 MB of committed indexes |
+| `fulltext` | `?"term"` ranked search | tantivy, a large dependency tree; 22 MB of committed indexes |
 
 ```bash
 cargo build --release --features vector
@@ -49,8 +51,8 @@ silently downgraded.
 
 | Index | Built by | Committed? | Time / size |
 | --- | --- | --- | --- |
-| `sources/vectors/*.qv` | `python3 scripts/build-vectors.py` | yes | ~90 s, 21 MB |
-| `sources/fulltext/<CODE>/` | `cargo run --features fulltext --bin qql-index` | yes | ~3 s, 16 MB |
+| `sources/vectors/*.qv` | `python3 scripts/build-vectors.py` | yes | ~45 s, 28 MB |
+| `sources/fulltext/<CODE>/` | `cargo run --features fulltext --bin qql-index` | yes | ~11 s, 22 MB |
 
 Both are committed, so a checkout — and anything built from one — can search
 without a build step. Rebuild both after changing any text.

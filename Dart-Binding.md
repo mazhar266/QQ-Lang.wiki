@@ -101,8 +101,8 @@ storage at first launch and pass that path to `Qql.open`. Budget for it:
 | | Size |
 | --- | --- |
 | Text (Quran + hadith + Hisnul Muslim) | see [Sources](Sources) |
-| `sources/vectors/` | ~21 MB, only with `vector` |
-| `sources/fulltext/` | ~16 MB, only with `fulltext` |
+| `sources/vectors/` | ~28 MB, only with `vector` |
+| `sources/fulltext/` | ~22 MB, only with `fulltext` |
 
 ## Tests
 

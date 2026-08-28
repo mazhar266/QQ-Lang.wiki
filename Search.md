@@ -6,8 +6,8 @@ changes what a query means.
 | Form | Matches | Order | Needs | Index |
 | --- | --- | --- | --- | --- |
 | `"term"` `'term'` | folded substring | positional | nothing | none |
-| `?"term"` `?'term'` | words, stemmed, BM25 | ranked | `fulltext` feature | 16 MB |
-| `*"term"` `*'term'` | vector similarity | ranked | `vector` feature | 21 MB |
+| `?"term"` `?'term'` | words, stemmed, BM25 | ranked | `fulltext` feature | 22 MB |
+| `*"term"` `*'term'` | vector similarity | ranked | `vector` feature | 28 MB |
 
 If a feature or its index is missing, the query is **refused** with
 `QQL_UNSUPPORTED` naming the fix. It never falls back to a different engine —
@@ -92,7 +92,7 @@ q:?'"straight path"'~3         a phrase — note the outer single quotes
 
 Arabic is indexed folded; English under the `en_stem` tokenizer. The indexes
 are committed, so a checkout searches without a build step. Rebuilding all
-eight sources takes about three seconds.
+18 sources takes about eleven seconds.
 
 ## Similarity — `*"term"`
 
@@ -112,7 +112,7 @@ The indexes are committed (`sources/vectors/*.qv`, one file per source), so
 this needs no build step either. Rebuild after changing text:
 
 ```bash
-python3 scripts/build-vectors.py            # all sources, ~90 s
+python3 scripts/build-vectors.py            # all 18 sources, ~45 s
 python3 scripts/build-vectors.py --source Q
 ```
 

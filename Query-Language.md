@@ -171,6 +171,10 @@ Muqaddima is canonical 1–92, Ibn Majah's introduction 1–266), and lettered
 variants like 1771.5 are not integers. A hole asked for alone is an error; a
 range simply skips it, so `B::1-7563` walks the whole book cleanly.
 
+Not every collection has this axis. Six of them — `DA`, `RS`, `BM`, `AM`,
+`MK`, `SM` — have no citation numbering QQL can source, so `DA::1` is refused
+with `QQL_UNSUPPORTED` rather than guessed at. See [Sources](Sources#six-collections-have-no-book-wide-numbering).
+
 Records from this form carry `"numbering": "book"`, so a query mixing both
 forms stays unambiguous:
 
