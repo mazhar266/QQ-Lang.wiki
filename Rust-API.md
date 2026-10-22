@@ -2,8 +2,11 @@
 
 ```toml
 [dependencies]
-qql = "0.1"
+qql = { git = "https://github.com/mazhar266/QQ-Lang", tag = "v4.0.0" }
 ```
+
+QQL is not on crates.io — the `qql` crate there is an unrelated project, so
+depend on the repository by tag.
 
 ```rust
 use qql::{Context, Error};
@@ -49,6 +52,7 @@ assert_eq!(query.references.len(), 1);
 
 let reference = &query.references[0];
 reference.source.as_deref();   // Some("Q"), or None if omitted
+reference.path;                // Vec<Segment>: OT, GEN in BI:OT:GEN:1:1 — name + byte position
 reference.primary;             // Some(2), or None for the B::100 form
 reference.ranges;              // the selector
 reference.selects_all();       // true when ranges is empty
@@ -64,6 +68,7 @@ pub struct Record {
     pub collection: String,  // "Quran"
     pub extra: BTreeMap<String, Value>,   // surah, ayah, chapter, score, …
     pub ar: String,
+    pub emlaei: String,      // the Quran's simplified spelling; "" elsewhere
     pub en: String,
 }
 ```
@@ -92,6 +97,15 @@ match ctx.execute("Q:115") {
 
 See [Errors](Errors) for the full list.
 
+## Upgrading from 3.x
+
+4.0 is a major version for one reason: `Reference` gained a public field,
+`path: Vec<Segment>`. Code that builds a `Reference` with a struct literal must
+add `path: Vec::new()`. The `Source` trait gained only methods with defaults
+(`has_books`, `index_keys`, `flat_offset`, `flat_scope`), so a custom source
+compiles unchanged. No query changes meaning, and the C ABI, the Dart binding
+and the JSON are unchanged.
+
 ## Adding sources at runtime
 
 ```rust
@@ -119,7 +133,7 @@ There is no shared mutable state and no global cache.
 ## Optional features
 
 ```toml
-qql = { version = "0.1", features = ["vector", "fulltext"] }
+qql = { git = "https://github.com/mazhar266/QQ-Lang", tag = "v4.0.0", features = ["vector", "fulltext"] }
 ```
 
 Both are off by default; the crate is `serde` + `serde_json` without them.

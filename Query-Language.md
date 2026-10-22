@@ -1,7 +1,7 @@
 # The QQL Query Language
 
-A QQL query is a compact reference to Islamic texts. The shortest useful one is
-a single number:
+A QQL query is a compact reference to Islamic texts and the scriptures before
+them. The shortest useful one is a single number:
 
 ```text
 1
@@ -21,6 +21,7 @@ returns.
 - [Groups: several chapters at once](#groups-several-chapters-at-once)
 - [Leaving out the source](#leaving-out-the-source)
 - [The source carries forward](#the-source-carries-forward)
+- [Naming a book](#naming-a-book)
 - [Book-wide numbering](#book-wide-numbering)
 - [Searching](#searching)
 - [Whitespace and case](#whitespace-and-case)
@@ -31,12 +32,14 @@ returns.
 
 ```text
 SOURCE : PRIMARY : SELECTOR
+SOURCE : PATH : PRIMARY : SELECTOR      sources with books — the Bible, the Torah
 ```
 
 | Part | Means | Example |
 | --- | --- | --- |
-| **source** | which collection | `Q`, `B`, `HM` |
-| **primary** | first-level division | Surah for Quran, chapter for hadith |
+| **source** | which collection | `Q`, `B`, `HM`, `NT` |
+| **path** | which book, for sources that have books | `JHN` in `NT:JHN:3:16` |
+| **primary** | first-level division | Surah for Quran, chapter for hadith and the Bible, psalm for the Psalms |
 | **selector** | which items inside it | `255`, `1-5`, `1-5,255` |
 
 Only the primary is required. Drop the selector to take everything in it:
@@ -148,6 +151,44 @@ The Quran default applies only when nothing has been named *yet*:
 new primary. A trailing one is always optional — `q:1;b:1` and `q:1;b:1;` are
 the same query.
 
+## Naming a book
+
+The Bible and the Torah are collections of books, so a reference to them names
+the book between the code and the numbers:
+
+```text
+NT:JHN:3:16         John 3:16
+OT:GEN:1:1-5        Genesis 1:1–5
+BI:NT:JHN:3:16      the whole Bible, testament stated
+BI:JHN:3:16         …or left out
+NT:1JN:4:8          a name may start with digits — no space inside
+OT:GEN              all of Genesis
+BI:OT               the whole Old Testament
+TO:BERESHIT:1:1     the Torah's books answer to their Hebrew names too
+```
+
+A book is named by its USFM code (`GEN`, `JHN`), eBible's variant (`JOH`) or
+its English name (`GENESIS`, `SONGOFSONGS`), in any case.
+
+The path carries forward with the source:
+
+```text
+OT:GEN:1:1;3:1          Genesis 1:1, then Genesis 3:1
+OT:GEN:1:1;OT:EXO:3:14  stating a code resets it
+```
+
+Names are legal **only right after a stated code** — anywhere else an
+identifier is still a source code or a syntax error, exactly as before 4.0.
+The parser knows no book names; each source decides what its names mean, and
+a source without books refuses them with the error it always gave:
+
+```text
+Q:GEN:1          QQL_EXPECTED_NUMBER at byte 2 — as in 3.x
+```
+
+The codes, the two editions, the original languages and the 66 names are on
+[The Bible, the Torah and the Psalms](Bible-and-Torah).
+
 ## Book-wide numbering
 
 `SOURCE::N` skips the chapter and uses the **canonical citation numbers** —
@@ -160,6 +201,8 @@ B::6403       the "la ilaha illallah a hundred times" hadith
 B::7563       the famous closing hadith of Sahih al-Bukhari
 Q::100        the 100th ayah of the mushaf  →  Surah 2, ayah 93
 HM::75        the 75th supplication      →  chapter 27
+PS::2527      the last verse of the Psalms  →  150:6
+OT:GEN::32    the 32nd verse of Genesis     →  2:1 — counted through a book
 B::1-10,255   ranges and lists work here too
 ```
 
@@ -185,7 +228,8 @@ b::100;3      hadith 100 book-wide, then all of chapter 3
 Inheriting a source never carries the `::` along: the `3` above is a chapter.
 
 Bounds are the whole collection — 1–6236 for the Quran, 1–7563 for Bukhari,
-1–267 for Hisnul Muslim.
+1–267 for Hisnul Muslim, 1–31104 for the Bible — or the book, after a book
+name.
 
 > **Note.** `B:3:100` is the 100th hadith *of chapter 3*; `B::100` is
 > canonical number 100 of the *book*. Where the numbered body of a collection
@@ -214,6 +258,8 @@ q:1:"text"        Surah 1
 q:1:3~5:"text"    ayat 3–5 of Surah 1
 b:1:"text"        Bukhari chapter 1
 b:"text"          all of Bukhari
+NT:JHN:3:"text"   John 3
+BI:OT:"text"      the Old Testament
 ```
 
 Note `~` here, not `-`. A search scope is written `3~5` so it cannot be
@@ -317,7 +363,10 @@ Inside a quoted term, spaces are part of the term.
 
 ```text
 query      := reference (';' reference)* ';'?
-reference  := (source ':')? body
+reference  := source ':' path (':' body)?   OT:GEN, OT:GEN:1:1
+            | (source ':')? body
+path       := segment (':' segment)*        GEN · OT:GEN
+segment    := ident | integer ident         GEN · 1SA, no space inside
 body       := text                          search, whole collection
             | ':' selector                  book-wide numbering, B::100
             | group (',' group)*
@@ -332,6 +381,7 @@ text       := quoted                        exact substring
             | '?' quoted ('~' integer)?    full text, optionally capped
 quoted     := '"' ... '"' | "'" ... "'"
 source     := [A-Za-z][A-Za-z0-9_]*
+ident      := [A-Za-z][A-Za-z0-9_]*
 integer    := [0-9]+
 ```
 
@@ -361,5 +411,11 @@ selector: `Q::1-10`.
 3, not Surah 3. Write `b:1:1;q:3` to switch.
 
 **`~` is not `-`.** `Q:1:3-5` selects three ayat; `Q:1:3~5:"x"` searches them.
+
+**A book name does not start a reference.** `OT:GEN:1:1;EXO:3:14` asks for a
+source called `EXO` — `QQL_UNKNOWN_SOURCE`. Write `OT:GEN:1:1;OT:EXO:3:14`.
+
+**`OT:5:1` is not the fifth book.** Books are named, never numbered:
+`OT:DEU:5:1`.
 
 See [Errors](Errors) for the full list of codes and what they mean.

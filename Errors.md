@@ -38,8 +38,8 @@ that have one. It is never emitted as a placeholder `0`.
 | Code | Cause | Example |
 | --- | --- | --- |
 | `QQL_UNKNOWN_SOURCE` | no source registered under that code | `XYZ:1` |
-| `QQL_REFERENCE_NOT_FOUND` | out of bounds for that collection | `Q:0`, `Q:115`, `Q:2:999` |
-| `QQL_UNSUPPORTED` | the source cannot do what was asked | `q:1:` + a backtick term without the feature |
+| `QQL_REFERENCE_NOT_FOUND` | out of bounds for that collection, or no such book | `Q:0`, `Q:115`, `Q:2:999`, `OT:XYZ:1:1`, `NT:GEN:1:1` |
+| `QQL_UNSUPPORTED` | the source cannot do what was asked | `q:*"x"` without the `vector` feature, `DA::1` |
 
 ### Storage and internal
 
@@ -61,6 +61,24 @@ Q:2:5-1      the parser rejects it                            QQL_INVALID_RANGE
 
 So a syntax error means the *query* is wrong; a semantic error means the query
 is fine but the *reference* does not exist.
+
+### Book names keep their old errors
+
+Since 4.0 a name may follow a code (`OT:GEN:1:1`), and the Bible's sources
+give it meaning. Every other source refuses a name with **the error the
+parser gave before names existed**, at the same byte:
+
+```text
+Q:A          QQL_EXPECTED_NUMBER at 2
+Q:1SA        QQL_INVALID_CHARACTER at 3
+Q:A:1-5:3    QQL_EXPECTED_NUMBER at 2 — the name, not the bad group after it
+```
+
+That was checked against 3.6 on 292,284 generated queries with no difference.
+Only `qql::parse` alone — and so `qql --parse` — accepts `Q:A` now, since
+whether `A` is a book is a question for the source. The Bible's own errors
+name what to write instead; see
+[The Bible, the Torah and the Psalms](Bible-and-Torah#errors).
 
 ## Things that are not errors
 

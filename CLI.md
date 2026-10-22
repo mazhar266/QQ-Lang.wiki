@@ -51,6 +51,15 @@ qql --sources
 qql --parse 'Q:2:1-5,255;Q:1;'
 qql 'q:2:"prayer"'
 qql --data tests/fixtures/custom 'X:1:2'
+qql 'NT:JHN:3:16'
+qql 'TO:GEN:32:1'
+qql 'PS:23;Q:1'
+```
+
+`qql --sources` lists the codes:
+
+```text
+Q B M AD T N IM MA NW QD SW DA RS BM AM MK SM HM PS BI OT NT TO
 ```
 
 `--parse` shows how a query was understood, without reading any data:
@@ -62,7 +71,18 @@ $ qql --parse --compact 'q:1:2,3,2:3'
   {"all":false,"primary":2,"ranges":[[3,3]],"search":null,"source":"Q"}]}
 ```
 
+A book name shows as `path`, and carries forward like the source:
+
+```bash
+$ qql --parse --compact 'OT:GEN:1:1;3:1'
+{"ok":true,"query":"OT:GEN:1:1;3:1","references":[
+  {"all":false,"path":["GEN"],"primary":1,"ranges":[[1,1]],"search":null,"source":"OT"},
+  {"all":false,"path":["GEN"],"primary":3,"ranges":[[1,1]],"search":null,"source":"OT"}]}
+```
+
 That is the fastest way to check whether a query means what you think.
+`--parse` reads no data, so it cannot know which names are books: `Q:GEN`
+parses there, and executing it fails as it always did.
 
 ## Optional search engines
 
@@ -95,4 +115,5 @@ cargo run --features fulltext --bin qql-index -- --source Q
 cargo run --features fulltext --bin qql-index -- --data ./sources
 ```
 
-Writes `<DIR>/fulltext/<CODE>/`. Rerun after changing text.
+Writes `<DIR>/fulltext/<CODE>/`. Rerun after changing text. `OT` and `NT`
+are skipped — they search through `BI`'s index.

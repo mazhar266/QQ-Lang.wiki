@@ -18,7 +18,7 @@ query → lexer → parser → AST → validation → source resolver → reposi
 | Module | Knows | Never |
 | --- | --- | --- |
 | `lexer.rs` | ASCII tokens, byte offsets | what a source is |
-| `parser.rs` | the grammar | Surah counts, source codes, the default source |
+| `parser.rs` | the grammar | Surah counts, source codes, book names, the default source |
 | `ast.rs` | `Query` / `Reference` / `Range` | JSON |
 | `registry.rs` | which codes exist, the default | book structure |
 | `sources/*.rs` | one collection's structure | the filesystem, the grammar |
@@ -41,6 +41,17 @@ needs one, a layer has leaked.
 **Adding a collection must not touch the parser.** A new source is one
 `impl Source`, one registry line, one data path. If your diff reaches
 `lexer.rs` or `parser.rs`, the design is being violated.
+
+**Paths are syntax; names are not.** A name may follow a stated code —
+`OT:GEN:1:1` — and the parser records it in `Reference::path` without knowing
+whether it is a book. `Source::has_books()` says whether a source takes names;
+for the ones that do not, `Context::check_paths` rejects the name with the
+error the pre-4.0 parser gave at that byte, and when a later syntax error
+follows, `parser::parse_tracked` hands back the names it saw so that
+`Context::first_syntax_error` still reports the earlier one. That
+**error preservation is load-bearing**: it was verified on 292,284 generated
+queries against 3.6 with no difference. The Bible's 66 names live in one
+table in `sources/bible.rs`, and nowhere else.
 
 **The parser must not learn the default source.** `Reference::source` is
 `Option<String>`; `Registry::DEFAULT_CODE` owns the answer and
@@ -100,6 +111,16 @@ than failing:
 - **Unnumbered chapters** (`introduction.json`, `35b.json`, `8b.json`) are
   unreachable by the grammar, so index builders skip them. Document counts
   below a collection's total are correct, not truncation.
+- **Hebrew and English Bibles number verses differently** — a psalm's title is
+  a verse in Hebrew, and ten passages of the Torah cross a chapter boundary.
+  One map, `scripts/hebrew.py`, built from the Hebrew verse markers JPS prints
+  inline, places every Hebrew verse on an English one for the Psalms, the
+  Torah and the Bible alike; each exception (the Ten Commandments, Psalm 70,
+  Nehemiah 7:68) is a named rule there.
+- **Hebrew anchors must match whole words.** The builds check that names like
+  *David* and *Selah* fall in the same verse in every text, and `דוד` hides
+  inside `גדוד`, `סלה` inside `לכסלה` — a substring check passed misaligned
+  text.
 
 ## Safety
 
@@ -132,6 +153,14 @@ output.
 Both index formats key on `(primary, number)`, so a scope filters during the
 scan and every hit resolves back through the ordinary reference path. The
 index never has to agree with resolvers about record *shape*, only numbering.
+
+Sources with books are keyed **book-wide** instead — `IndexKeys::Flat`, keys
+`(0, N)` where `N` is the source's own `::N`. `Source::flat_scope` turns any
+scope (a testament, a book, a chapter, a verse range) into runs of `N`, and
+`flat_offset` places a source inside another's index: `OT` and `NT` read
+`BI`'s index as windows, the New Testament's offset being the Old's verse
+count, read from the data. Their rankings equal `BI:OT:`'s and `BI:NT:`'s
+exactly, and `qql-index` skips them.
 
 ## Style
 

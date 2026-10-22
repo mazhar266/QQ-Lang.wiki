@@ -3,6 +3,7 @@
 **Using QQL**
 - [Query Language](Query-Language)
 - [Sources](Sources)
+- [The Bible, the Torah and the Psalms](Bible-and-Torah)
 - [Search](Search)
 - [Errors](Errors)
 

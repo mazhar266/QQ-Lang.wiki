@@ -1,7 +1,8 @@
 # QQL — Quran Query Language
 
 A small, portable Rust library that parses compact textual references to
-Islamic texts and resolves them against local JSON data.
+Islamic texts — and to the scriptures before them, the Torah, the Psalms and
+the Bible — and resolves them against local JSON data.
 
 ```text
 Q:2:1-5,255;Q:1;
@@ -35,6 +36,7 @@ cargo build --release
       "surah_name_en": "Al-Baqarah",
       "ayah": 255,
       "ar": "ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ …",
+      "emlaei": "الله لا إله إلا هو الحي القيوم …",
       "en": "Allah - there is no deity except Him, the Ever-Living …"
     }
   ]
@@ -47,6 +49,7 @@ cargo build --release
 | --- | --- |
 | **[Query Language](Query-Language)** | The complete language, with examples. **Start here.** |
 | [Sources](Sources) | The collections, their codes and numbering |
+| [The Bible, the Torah and the Psalms](Bible-and-Torah) | `BI` `OT` `NT` `TO` `PS`: book names, editions, original languages |
 | [Search](Search) | The three search engines and when to use each |
 | [CLI](CLI) | `qql` and `qql-index` |
 | [Rust API](Rust-API) | Using QQL as a crate |
@@ -67,6 +70,9 @@ Q:1;B:1:1-3            two collections in one query
 1,2:255                no code means the Quran
 q:1:2,3,2:3,4-6        two chapters in one reference
 B::100                 book-wide hadith numbering
+NT:JHN:3:16            John 3:16 — a book name after the code
+TO:GEN:32:1            the Jewish Torah, in Hebrew numbering
+PS:23                  Psalm 23
 q:2:"prayer"           exact search
 q:1:?"mercy"           ranked full text  (optional feature)
 q:*"worship"~3          vector similarity (optional feature)
@@ -77,9 +83,14 @@ response, and Arabic passes through byte-for-byte.
 
 ## Status
 
-Complete for v1: parser, source registry, Quran / hadith / Hisnul Muslim
-resolvers, user-defined sources, CLI, C ABI, Dart binding, and two optional
-search engines. 18 built-in sources — the Quran, 16 hadith collections and
-Hisnul Muslim. 113 Rust tests, 137 with both features, plus 13 Dart tests.
+**4.0.0** — the Bible, the Torah and the Psalms. See the
+[changelog](https://github.com/mazhar266/QQ-Lang/blob/main/CHANGELOG.md) and
+the [releases](https://github.com/mazhar266/QQ-Lang/releases) for bundles.
+
+Parser, source registry, Quran / hadith / Hisnul Muslim / Psalms / Bible /
+Torah resolvers, user-defined sources, CLI, C ABI, Dart binding, and two
+optional search engines. 23 built-in sources — the Quran, 16 hadith
+collections, Hisnul Muslim, the Psalms, the Bible and its two testaments, and
+the Torah. 156 Rust tests, 196 with both features, plus 13 Dart tests.
 
 GPL-3.0-or-later. See [CONTRIBUTING](https://github.com/mazhar266/QQ-Lang/blob/main/CONTRIBUTING.md).
