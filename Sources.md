@@ -112,13 +112,17 @@ OT:GEN::32   the 32nd verse of Genesis      (2:1) — `::` counts through a book
 
 Bounds are in the table above. The scriptures count verses, so their numbers
 are exact. The hadith numbers resolve through committed
-maps (`sources/canonical/*.json`) validated against the text; front matter and
-lettered variants are holes — an error alone, skipped inside a range. Ten
-collections have such a map; the six listed below the table do not, and refuse
-the form.
+maps (`sources/canonical/*.json`). The default Bukhari map covers all 7,563
+integer citations across 7,277 records. Several citations can share one
+narration. For example, `B::6173`, `B::6174` and `B::6175` each resolve to
+`B:78:199`. A single range `B::6173-6175` prints it once.
 
-Records from the flat form carry `"numbering": "book"` so the two schemes can
-never be confused in a mixed response.
+Some other default maps have gaps for front matter or variants. A single
+missing number returns an error, and ranges skip gaps. Default flat lookups
+carry `"numbering": "book"` in their output for compatibility. An explicit
+`--numbering=book` selects the sequential position in the whole-book edition.
+Traditional and Sunnah lookups also report the matched label in `sunnah_number`.
+See [CLI examples](CLI#hadith-numbering).
 
 ## What a record looks like
 
@@ -209,8 +213,11 @@ Upstream data is authoritative and never rewritten, but it is not uniform:
   integers.
 - Some collections have an `introduction.json` beside the numbered chapters,
   and a few have a lettered one (`35b.json` in Nasa'i, `8b.json` in the
-  Shama'il). QQL addresses chapters by number, so those are unreachable — by a
-  reference and by a search alike.
+  Shama'il). The six-collection numbering maps include Nasa’i’s book 35b
+  and the separate introductions to Muslim and Ibn Majah. For example,
+  `qql n::3866 --numbering=book` selects the first narration in book 35b.
+  Muslim’s introduction uses overlapping citation numbers and can be read by
+  book position.
 - The three forties ship upstream as a single `all.json` rather than numbered
   chapters. Each is carried here as `1.json`; renaming it is the only edit
   made to any upstream file.

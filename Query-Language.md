@@ -191,7 +191,7 @@ The codes, the two editions, the original languages and the 66 names are on
 
 ## Book-wide numbering
 
-`SOURCE::N` skips the chapter and uses the **canonical citation numbers** —
+By default, `SOURCE::N` skips the chapter and uses the **canonical citation numbers** —
 'Abd al-Baqi's numbering for Bukhari (1–7563), Dar-us-Salam's for Muslim, the
 sunnah.com reference numbers for the rest. `B::6403` returns what the world
 cites as Bukhari 6403.
@@ -206,19 +206,22 @@ OT:GEN::32    the 32nd verse of Genesis     →  2:1 — counted through a book
 B::1-10,255   ranges and lists work here too
 ```
 
-For hadith this resolves through small committed maps
-(`sources/canonical/*.json`), built from the public-domain
-fawazahmed0/hadith-api dataset and validated against the local text. The
-canonical space has **holes**: front matter owns some numbers (Muslim's
-Muqaddima is canonical 1–92, Ibn Majah's introduction 1–266), and lettered
-variants like 1771.5 are not integers. A hole asked for alone is an error; a
-range simply skips it, so `B::1-7563` walks the whole book cleanly.
+The default Bukhari map uses the verified unsuffixed labels for every number
+from 1 through 7,563. Other hadith maps use fawazahmed0/hadith-api. Some
+have gaps. For example, Muslim’s separately filed introduction occupies
+canonical numbers 1–92. A single missing number returns an error, and a
+range skips it.
+
+For an exact lettered reference, use Sunnah numbering, as in
+`qql m::162a --numbering=sunnah`. Commas select individual labels and a dash
+selects an inclusive range. See [Hadith numbering](CLI#hadith-numbering)
+for the supported collections and examples of all three schemes.
 
 Not every collection has this axis. Six of them — `DA`, `RS`, `BM`, `AM`,
 `MK`, `SM` — have no citation numbering QQL can source, so `DA::1` is refused
 with `QQL_UNSUPPORTED` rather than guessed at. See [Sources](Sources#six-collections-have-no-book-wide-numbering).
 
-Records from this form carry `"numbering": "book"`, so a query mixing both
+Default records from this form carry `"numbering": "book"`, so a query mixing both
 forms stays unambiguous:
 
 ```text

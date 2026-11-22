@@ -17,6 +17,7 @@ with its reference. Parse output and query errors use JSON even with `--cite`.
 | `--source <FILE>` | Register sources from a manifest, relative to `--data`. Repeatable |
 | `--parse` | Print the parsed query instead of resolving it — touches no files |
 | `--compact` | Compact JSON instead of pretty-printed |
+| `--numbering=SCHEME` | Select a [hadith numbering scheme](#hadith-numbering) for `CODE::` lookups. |
 | `--cite[=STYLE]` | Print each passage with its reference. See [Citation styles](#citation-styles). |
 | `--sources` | List registered source codes |
 | `-h`, `--help` | Usage |
@@ -85,6 +86,27 @@ $ qql --parse --compact 'OT:GEN:1:1;3:1'
 That is the fastest way to check whether a query means what you think.
 `--parse` reads no data, so it cannot know which names are books: `Q:GEN`
 parses there, and executing it fails as it always did.
+
+## Hadith numbering
+
+Use `--numbering` with book-wide references in Bukhari (`B`), Muslim (`M`),
+Abu Dawud (`AD`), Tirmidhi (`T`), Nasa’i (`N`) and Ibn Majah (`IM`).
+The flag applies per source, so a Quran reference in the same query uses its
+usual numbering. Chapter lookups and searches also use their usual numbering.
+
+| Command | What you get |
+| --- | --- |
+| `qql m::162 --numbering=traditional` | Every narration grouped under 162, in edition order. The labels are `162a`, `162b`, `162c` and `162`. |
+| `qql m::316 --numbering=book` | Entry 316 in the whole-book edition, the same narration as `M:1:316`. |
+| `qql m::162a --numbering=sunnah` | The exact Sunnah.com label `162a`, also book entry 316. |
+| `qql b::402 --numbering=traditional` | Both narrations, `402` and `402b`. |
+| `qql b::398 --numbering=book` | Book entry 398, which has the Sunnah.com label `402b`. |
+| `qql b::402b --numbering=sunnah` | Only the narration labelled `402b`. |
+
+Omit the flag for the default canonical lookup. For example, `qql b::402`
+selects the unsuffixed `402`. To select several exact labels, use a list or
+inclusive range such as `qql m::162a-162c --numbering=sunnah`. A selection
+returns a shared narration once. Add `--cite` to print a quotation and reference.
 
 ## Citation styles
 
