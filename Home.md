@@ -78,8 +78,9 @@ q:1:?"mercy"           ranked full text  (optional feature)
 q:*"worship"~3          vector similarity (optional feature)
 ```
 
-Every result is JSON, including errors — the library never returns a malformed
-response, and Arabic passes through byte-for-byte.
+The default CLI output is JSON. To quote a passage with its reference, run
+`qql 26:193 --cite`. The CLI also supports APA, Chicago, Arabic and Markdown
+output. See [Citation styles](CLI#citation-styles) for examples.
 
 ## Status
 

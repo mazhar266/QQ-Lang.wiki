@@ -5,8 +5,9 @@ cargo build --release
 ./target/release/qql 'Q:2:255'
 ```
 
-Output is pretty-printed JSON. Exit code is `0` on `"ok": true` and `1`
-otherwise; the JSON goes to stdout either way, so it pipes into `jq`.
+By default, queries print pretty-printed JSON to stdout. The CLI exits with
+`0` on success and `1` on error. Use `--cite` to print a resolved passage
+with its reference. Parse output and query errors use JSON even with `--cite`.
 
 ## Options
 
@@ -16,6 +17,7 @@ otherwise; the JSON goes to stdout either way, so it pipes into `jq`.
 | `--source <FILE>` | Register sources from a manifest, relative to `--data`. Repeatable |
 | `--parse` | Print the parsed query instead of resolving it — touches no files |
 | `--compact` | Compact JSON instead of pretty-printed |
+| `--cite[=STYLE]` | Print each passage with its reference. See [Citation styles](#citation-styles). |
 | `--sources` | List registered source codes |
 | `-h`, `--help` | Usage |
 | `-V`, `--version` | Version |
@@ -83,6 +85,35 @@ $ qql --parse --compact 'OT:GEN:1:1;3:1'
 That is the fastest way to check whether a query means what you think.
 `--parse` reads no data, so it cannot know which names are books: `Q:GEN`
 parses there, and executing it fails as it always did.
+
+## Citation styles
+
+Use `--cite` for a plain-text quotation and reference. The APA and Chicago
+styles produce in-text citations. APA uses `n.d.` because the records omit
+the edition date. Markdown produces a blockquote followed by its reference.
+
+```text
+$ qql 26:193 --cite
+The Trustworthy Spirit has brought it down — Quran 26:193
+
+$ qql 26:193 --cite=apa
+“The Trustworthy Spirit has brought it down” (Quran, n.d., 26:193).
+
+$ qql 26:193 --cite=chicago
+“The Trustworthy Spirit has brought it down” (Quran 26:193).
+
+$ qql 26:193 --cite=arabic
+﴿نَزَلَ بِهِ ٱلرُّوحُ ٱلْأَمِينُ﴾ [الشعراء ٢٦:١٩٣]
+
+$ qql 26:193 --cite=markdown
+> The Trustworthy Spirit has brought it down
+
+— Quran 26:193
+```
+
+Arabic style uses the stored Arabic text. The other styles use the English
+translation. If the preferred language is missing, QQL uses the available
+text. Ranges and searches print one citation per result in query order.
 
 ## Optional search engines
 
